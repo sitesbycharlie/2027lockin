@@ -55,6 +55,7 @@ button.card,.goal,.row{transition:transform .25s cubic-bezier(.2,.9,.3,1)}button
 .big.md b{white-space:nowrap;font-size:38px;line-height:40px;letter-spacing:-.045em}
 .big span{font-size:14px;color:var(--mut)}
 .sub{font-size:13px;color:var(--mut);margin-top:6px}
+.big b span,.strk b span{font-size:inherit;color:inherit}
 .push{margin-top:auto}
 .pill{display:inline-flex;align-items:center;font-size:11px;line-height:14px;padding:4px 10px;border-radius:11px;background:var(--fill);color:#fff;white-space:nowrap}
 .pill.q{background:var(--card2);color:var(--mut)}.pill.good{background:var(--ink);color:#000}.pill.warn{background:var(--sand);color:#000}
@@ -464,7 +465,7 @@ const reduceM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const seen=new Map();
 const rollKey=b=>{const c=b.closest('.card'),l=c&&c.querySelector('.lb span');return ui.tab+'/'+(ui.sub[ui.tab]||'')+'/'+(l?l.textContent:'')+'/'+(c?[...c.querySelectorAll('.big b,.strk b')].indexOf(b):0)};
 // digits slide from the old value to the new one, then the plain text goes back in
-function rollNum(b,from,to){if(reduceM||from===to||!/\d/.test(to))return;const up=(num(to)||0)>=(num(from)||0);b.setAttribute('aria-label',to);const o=from.padStart(to.length,'0');let k=0;const A=[];
+function rollNum(b,from,to){if(reduceM||from===to||!/\d/.test(to)||/[a-z]{2}/i.test(to))return;const up=(num(to)||0)>=(num(from)||0);b.setAttribute('aria-label',to);const o=from.padStart(to.length,'0');let k=0;const A=[];
  b.innerHTML=[...to].map((c,i)=>{if(!/\d/.test(c))return`<span>${esc(c)}</span>`;const s=/\d/.test(o[i])?+o[i]:0,e=+c;const L=[s];let x=s;while(x!==e){x=(x+(up?1:9))%10;L.push(x)}return`<span class="rl"><i>${c}</i><u data-n="${L.length-1}" data-k="${k++}">${L.map(n=>`<s>${n}</s>`).join('')}</u></span>`}).join('');
  b.querySelectorAll('u').forEach(u=>{const n=+u.dataset.n;A.push(u.animate([{transform:'translateY(0)'},{transform:`translateY(${-n/(n+1)*100}%)`}],{duration:650+u.dataset.k*110,easing:'cubic-bezier(.2,.85,.2,1)',fill:'both'}).finished)});
  const tok=b._r=(b._r||0)+1;Promise.all(A).then(()=>{if(b._r===tok){b.textContent=to;b.removeAttribute('aria-label')}}).catch(()=>{})}
@@ -635,7 +636,7 @@ function goalRows(){const p=data.profile;return data.goals.map(g=>{
 const TICKS=(()=>{let h='';for(let i=0;i<60;i++){const b=i%5===0;h+=`<line x1="70" y1="${b?5:6}" x2="70" y2="${b?13:10}" transform="rotate(${i*6} 70 70)" data-i="${i}" stroke-width="${b?2:1.4}" stroke-linecap="round"/>`}return h})();
 function wDial(){const t=todayKey(),n=dayDiff(Y0,t)+1,pre=n<1,total=365,f=Math.max(0,Math.min(1,n/total));const tk=TICKS.replace(/data-i="(\d+)"/g,(_,i)=>`stroke="${(+i+.01)/60<f?'#d84040':'#3a3a38'}"`);
  const s=new Date().getSeconds();
- return`<button class="card sq" data-a="replay" aria-label="${pre?`${1-n} days until 1 January 2027`:`Day ${n} of 365`}. Tap to replay the opening."><div class="dial"><svg viewBox="0 0 140 140" aria-hidden="true">${tk}<g class="hand" style="animation-delay:-${s}s"><line x1="70" y1="16" x2="70" y2="26" stroke="#f8f7f4" stroke-width="2.5" stroke-linecap="round"/></g></svg><div><b>${pre?1-n:n>365?365:n}</b><span>${pre?(n===0?'day to go':'days to go'):'of 365'}</span></div></div></button>`}
+ return`<button class="card sq" data-a="replay" aria-label="${pre?`${plural(1-n,'day')} until 1 January 2027`:`Day ${n} of 365`}. Tap to replay the opening."><div class="dial"><svg viewBox="0 0 140 140" aria-hidden="true">${tk}<g class="hand" style="animation-delay:-${s}s"><line x1="70" y1="16" x2="70" y2="26" stroke="#f8f7f4" stroke-width="2.5" stroke-linecap="round"/></g></svg><div><b>${pre?1-n:n>365?365:n}</b><span>${pre?(n===0?'day to go':'days to go'):'of 365'}</span></div></div></button>`}
 const MAPBG='<g stroke="#262625" stroke-width="8" stroke-linecap="round" fill="none"><path d="M-10 46H226M-10 118H226M-10 172H120L226 150M40-20V250M112-20V250M176-20V250M-10 226H226"/></g><g fill="#1f1f1e"><rect x="50" y="56" width="52" height="52" rx="6"/><rect x="122" y="56" width="44" height="52" rx="6"/><rect x="50" y="128" width="52" height="34" rx="6"/><rect x="186" y="56" width="40" height="52" rx="6"/><rect x="-10" y="56" width="40" height="52" rx="6"/><rect x="122" y="128" width="44" height="26" rx="6"/></g><path d="M150 0C160 30 200 36 226 30" stroke="#2b2424" stroke-width="10" fill="none"/>';
 function wTrip(link){const t=nextTrip();const tag=link?'button':'div',at=link?` data-a="go" data-v="${LIFE}" data-s="travel"`:'';
  if(!t)return`<${link?'button':'button'} class="card w2" data-a="tripAdd">${lb('Next trip')}<p class="empty">No trip booked. Add one and the daily countdown starts.</p><div class="chips"><span class="chip on">Add a trip</span></div></button>`;
